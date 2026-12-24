@@ -274,6 +274,13 @@ jobs:
       - name: Sélection de la version Xcode
         run: sudo xcode-select -switch /Applications/Xcode.app
 
+      - name: Tests du coffre (codes, import, mots de passe)
+        run: |
+          cd apps/ios
+          mkdir -p build && cp Tests/main.swift build/main.swift
+          swiftc PassApp/Services/OTP.swift PassApp/Services/VaultImporter.swift PassApp/Models/*.swift build/main.swift -o build/tests
+          ./build/tests
+
       - name: Compilation et archivage iOS pour AltStore / SideStore
         run: |
           mkdir -p build/ios

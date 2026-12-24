@@ -11,10 +11,17 @@
 		1A000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000002 /* ContentView.swift */; };
 		1A000003 /* VaultModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000003 /* VaultModels.swift */; };
 		1A000004 /* CryptoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000004 /* CryptoService.swift */; };
-		1A000005 /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000005 /* BiometricAuthService.swift */; };
-		1A000006 /* iCloudSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000006 /* iCloudSyncService.swift */; };
 		1A000007 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1B000008 /* PrivacyInfo.xcprivacy */; };
 		1A000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1B000009 /* Assets.xcassets */; };
+		1A000020 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000020 /* Style.swift */; };
+		1A000021 /* EntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000021 /* EntryView.swift */; };
+		1A000022 /* EntryEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000022 /* EntryEditor.swift */; };
+		1A000023 /* ImportSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000023 /* ImportSheetView.swift */; };
+		1A000024 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000024 /* Templates.swift */; };
+		1A000025 /* VaultModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000025 /* VaultModel.swift */; };
+		1A000026 /* FileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000026 /* FileStore.swift */; };
+		1A000027 /* OTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000027 /* OTP.swift */; };
+		1A000028 /* VaultImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000028 /* VaultImporter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,11 +30,18 @@
 		1B000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		1B000003 /* VaultModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModels.swift; sourceTree = "<group>"; };
 		1B000004 /* CryptoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoService.swift; sourceTree = "<group>"; };
-		1B000005 /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
-		1B000006 /* iCloudSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iCloudSyncService.swift; sourceTree = "<group>"; };
 		1B000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1B000008 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1B000009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1B000020 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		1B000021 /* EntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryView.swift; sourceTree = "<group>"; };
+		1B000022 /* EntryEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryEditor.swift; sourceTree = "<group>"; };
+		1B000023 /* ImportSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSheetView.swift; sourceTree = "<group>"; };
+		1B000024 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
+		1B000025 /* VaultModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultModel.swift; sourceTree = "<group>"; };
+		1B000026 /* FileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileStore.swift; sourceTree = "<group>"; };
+		1B000027 /* OTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTP.swift; sourceTree = "<group>"; };
+		1B000028 /* VaultImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultImporter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +89,10 @@
 			isa = PBXGroup;
 			children = (
 				1B000002 /* ContentView.swift */,
+				1B000020 /* Style.swift */,
+				1B000021 /* EntryView.swift */,
+				1B000022 /* EntryEditor.swift */,
+				1B000023 /* ImportSheetView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -83,6 +101,7 @@
 			isa = PBXGroup;
 			children = (
 				1B000003 /* VaultModels.swift */,
+				1B000024 /* Templates.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -91,8 +110,10 @@
 			isa = PBXGroup;
 			children = (
 				1B000004 /* CryptoService.swift */,
-				1B000005 /* BiometricAuthService.swift */,
-				1B000006 /* iCloudSyncService.swift */,
+				1B000025 /* VaultModel.swift */,
+				1B000026 /* FileStore.swift */,
+				1B000027 /* OTP.swift */,
+				1B000028 /* VaultImporter.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -170,8 +191,15 @@
 				1A000002 /* ContentView.swift in Sources */,
 				1A000003 /* VaultModels.swift in Sources */,
 				1A000004 /* CryptoService.swift in Sources */,
-				1A000005 /* BiometricAuthService.swift in Sources */,
-				1A000006 /* iCloudSyncService.swift in Sources */,
+				1A000020 /* Style.swift in Sources */,
+				1A000021 /* EntryView.swift in Sources */,
+				1A000022 /* EntryEditor.swift in Sources */,
+				1A000023 /* ImportSheetView.swift in Sources */,
+				1A000024 /* Templates.swift in Sources */,
+				1A000025 /* VaultModel.swift in Sources */,
+				1A000026 /* FileStore.swift in Sources */,
+				1A000027 /* OTP.swift in Sources */,
+				1A000028 /* VaultImporter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -193,8 +221,8 @@
 				ENABLE_BITCODE = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PassApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.1.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.passapp.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -219,8 +247,8 @@
 				ENABLE_BITCODE = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PassApp/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.1.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.passapp.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

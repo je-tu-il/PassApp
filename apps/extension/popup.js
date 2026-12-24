@@ -120,13 +120,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const matches = allEntries.filter((e) => {
-      const eUrl = (e.url || '').toLowerCase()
-      const eTitle = (e.title || '').toLowerCase()
-      const target = currentDomain.toLowerCase()
-      return (
-        (eUrl && (eUrl.includes(target) || target.includes(eUrl))) ||
-        (eTitle && target.includes(eTitle))
-      )
+      let saved = ''
+      try { saved = new URL((e.url || e.title || '').replace(/^(?!\w+:\/\/)/, 'https://')).hostname.replace(/^www\./, '') } catch { return false }
+      return saved.includes('.') && (currentDomain === saved || currentDomain.endsWith('.' + saved))
     })
 
     if (matches.length === 0) {
@@ -156,8 +152,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     card.innerHTML = `
       <div class="entry-card-header">
-        <strong>${entry.title || 'Sans titre'}</strong>
-        <small>${entry.username || 'Identifiant non défini'}</small>
+        <strong></strong>
+        <small></small>
       </div>
 
       <div class="entry-actions">
@@ -181,30 +177,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     `
 
+    card.querySelector('.entry-card-header strong').textContent = entry.title || 'Sans titre'
+    card.querySelector('.entry-card-header small').textContent = entry.username || 'Identifiant non défini'
+
     // Actions des boutons
     card.querySelector('.fill-btn').addEventListener('click', async () => {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
       if (tab && tab.id) {
-        chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          func: (user, pass) => {
-            function setVal(el, val) {
-              const setter = Object.getOwnPropertyDescriptor(el, 'value')?.set
-              const proto = Object.getPrototypeOf(el)
-              const protoSetter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
-              if (protoSetter && setter !== protoSetter) protoSetter.call(el, val)
-              else if (setter) setter.call(el, val)
-              else el.value = val
-              el.dispatchEvent(new Event('input', { bubbles: true }))
-              el.dispatchEvent(new Event('change', { bubbles: true }))
-            }
-            const pwd = document.querySelector('input[type="password"]')
-            if (pwd && pass) setVal(pwd, pass)
-            const usr = document.querySelector('input[type="email"], input[type="text"]')
-            if (usr && user) setVal(usr, user)
-          },
-          args: [entry.username || '', entry.password || ''],
-        })
+        chrome.tabs.sendMessage(tab.id, { action: 'passapp_fill_entry', entry }).catch(() => {})
+        window.close()
       }
     })
 

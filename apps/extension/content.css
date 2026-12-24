@@ -121,3 +121,5 @@
   font-weight: 600 !important;
   transition: opacity 0.3s, transform 0.3s !important;
 }
+
+.passapp-create { background: #0d7854 !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }

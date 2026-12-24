@@ -14,32 +14,29 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 })
 
-// Communication avec content scripts et popup
+// Même site seulement : « google » dans un titre ne suffit pas, google.exemple.com n'est pas google.com
+function hostOf(url) {
+  try { return new URL(url.includes('://') ? url : 'https://' + url).hostname.toLowerCase().replace(/^www\./, '') } catch { return '' }
+}
+function sameSite(entry, host) {
+  const saved = hostOf(entry.url || entry.title || '')
+  return saved.includes('.') && host !== '' && (host === saved || host.endsWith('.' + saved))
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  // L'adresse vient du navigateur, pas de la page
+  const host = hostOf(sender.tab?.url || request.url || '')
   if (request.action === 'get_matching_entries') {
     chrome.storage.local.get(['passapp_vault_entries'], (result) => {
-      const allEntries = result.passapp_vault_entries || []
-      const url = request.url || ''
-      let domain = ''
-      try {
-        domain = new URL(url).hostname.replace(/^www\./, '')
-      } catch {
-        domain = url
-      }
-
-      const matches = allEntries.filter((entry) => {
-        if (!entry.url && !entry.title) return false
-        const entryDomain = (entry.url || '').toLowerCase()
-        const entryTitle = (entry.title || '').toLowerCase()
-        const targetDomain = domain.toLowerCase()
-        return (
-          (entryDomain && targetDomain && (entryDomain.includes(targetDomain) || targetDomain.includes(entryDomain))) ||
-          (entryTitle && targetDomain && targetDomain.includes(entryTitle))
-        )
-      })
-
-      sendResponse({ matches, domain })
+      sendResponse({ matches: (result.passapp_vault_entries || []).filter((entry) => sameSite(entry, host)), domain: host })
     })
-    return true // Réponse asynchrone
+    return true
+  }
+  if (request.action === 'save_generated' && sender.tab && host) {
+    chrome.storage.local.get(['passapp_vault_entries'], (result) => {
+      const entry = { id: crypto.randomUUID(), title: host, username: request.username, password: request.password, url: 'https://' + host, category: 'Personnel', favorite: false, updatedAt: new Date().toISOString() }
+      chrome.storage.local.set({ passapp_vault_entries: [entry, ...(result.passapp_vault_entries || [])] }, () => sendResponse({ ok: !chrome.runtime.lastError }))
+    })
+    return true
   }
 })

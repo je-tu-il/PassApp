@@ -44,6 +44,34 @@ public struct VaultAttachment: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
+/// Un champ libre : clé de récupération, code PIN, phrase secrète…
+public struct VaultField: Identifiable, Codable, Equatable, Sendable {
+    public enum Kind: String, Codable, Sendable, CaseIterable {
+        case text, secret, pin, email, phone, url, multiline
+    }
+
+    public var id = UUID().uuidString
+    public var label: String
+    public var value: String
+    public var kind: Kind
+
+    public var hidden: Bool { kind == .secret || kind == .pin || kind == .multiline }
+
+    public init(_ label: String, _ kind: Kind, value: String = "") {
+        self.label = label
+        self.kind = kind
+        self.value = value
+    }
+
+    public init(from decoder: Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        id = try box.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        label = try box.decodeIfPresent(String.self, forKey: .label) ?? "Champ"
+        value = try box.decodeIfPresent(String.self, forKey: .value) ?? ""
+        kind = (try? box.decode(Kind.self, forKey: .kind)) ?? .secret
+    }
+}
+
 public struct VaultEntry: Identifiable, Codable, Equatable, Sendable {
     public let id: String
     public var title: String
@@ -58,6 +86,7 @@ public struct VaultEntry: Identifiable, Codable, Equatable, Sendable {
     public var folder: String?
     public var itemType: String? // "login", "note", "file"
     public var attachments: [VaultAttachment]
+    public var fields: [VaultField] = []
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -73,6 +102,7 @@ public struct VaultEntry: Identifiable, Codable, Equatable, Sendable {
         case folder
         case itemType = "item_type"
         case attachments
+        case fields
     }
 
     public init(
@@ -88,8 +118,10 @@ public struct VaultEntry: Identifiable, Codable, Equatable, Sendable {
         updatedAt: UInt64 = UInt64(Date().timeIntervalSince1970),
         folder: String? = nil,
         itemType: String? = "login",
-        attachments: [VaultAttachment] = []
+        attachments: [VaultAttachment] = [],
+        fields: [VaultField] = []
     ) {
+        self.fields = fields
         self.id = id
         self.title = title
         self.username = username
@@ -120,6 +152,7 @@ public struct VaultEntry: Identifiable, Codable, Equatable, Sendable {
         folder = try container.decodeIfPresent(String.self, forKey: .folder)
         itemType = try container.decodeIfPresent(String.self, forKey: .itemType) ?? "login"
         attachments = try container.decodeIfPresent([VaultAttachment].self, forKey: .attachments) ?? []
+        fields = try container.decodeIfPresent([VaultField].self, forKey: .fields) ?? []
     }
 }
 
