@@ -24,7 +24,7 @@ mod tests {
             updated_at: 1000,
             folder: Some("Travail/Dev".to_owned()),
             item_type: Some("login".to_owned()),
-            attachments: Vec::new(),
+            ..Default::default()
         });
         document.entries.push(VaultEntry {
             id: "id-note-secu".to_owned(),
@@ -46,7 +46,9 @@ mod tests {
                 mime_type: "text/plain".to_owned(),
                 data: "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSU9y...".to_owned(),
                 updated_at: 1000,
+                ..Default::default()
             }],
+            ..Default::default()
         });
 
         // 2. Sérialisation et chiffrement
@@ -106,7 +108,7 @@ mod tests {
             updated_at: 2500,
             folder: Some("Personnel/Messagerie".to_owned()),
             item_type: Some("login".to_owned()),
-            attachments: Vec::new(),
+            ..Default::default()
         });
 
         // 6. Fusion déterministe (CRDT-like)

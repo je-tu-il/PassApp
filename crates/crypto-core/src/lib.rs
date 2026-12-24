@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use aes_gcm::{
-    aead::{Aead, KeyInit},
+    aead::{Aead, KeyInit, Payload},
     Aes256Gcm, Nonce,
 };
 use argon2::{Algorithm, Argon2, Params, Version};
@@ -22,8 +22,8 @@ pub struct KdfParameters {
 impl Default for KdfParameters {
     fn default() -> Self {
         Self {
-            memory_kib: 19 * 1024,
-            iterations: 2,
+            memory_kib: 64 * 1024,
+            iterations: 3,
             parallelism: 1,
         }
     }
@@ -71,6 +71,43 @@ fn derive_key(
         .hash_password_into(password, salt, &mut key)
         .map_err(|_| CryptoError::InvalidParameters)?;
     Ok(key)
+}
+
+/// Clé aléatoire de 32 octets, une par fichier.
+pub fn random_key() -> Result<[u8; 32], CryptoError> {
+    let mut key = [0u8; 32];
+    getrandom::fill(&mut key).map_err(|_| CryptoError::RandomnessUnavailable)?;
+    Ok(key)
+}
+
+/// Chiffre des octets avec une clé déjà forte : nonce suivi du contenu scellé. `label` lie le contenu à son nom.
+pub fn seal(key: &[u8; 32], label: &[u8], plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
+    let mut nonce = [0u8; NONCE_LENGTH];
+    getrandom::fill(&mut nonce).map_err(|_| CryptoError::RandomnessUnavailable)?;
+    let cipher = Aes256Gcm::new_from_slice(key).map_err(|_| CryptoError::InvalidParameters)?;
+    let payload = Payload {
+        msg: plaintext,
+        aad: label,
+    };
+    let sealed = cipher
+        .encrypt(Nonce::from_slice(&nonce), payload)
+        .map_err(|_| CryptoError::AuthenticationFailed)?;
+    Ok([nonce.as_slice(), &sealed].concat())
+}
+
+pub fn unseal(key: &[u8; 32], label: &[u8], sealed: &[u8]) -> Result<Vec<u8>, CryptoError> {
+    if sealed.len() < NONCE_LENGTH {
+        return Err(CryptoError::InvalidPayload);
+    }
+    let (nonce, content) = sealed.split_at(NONCE_LENGTH);
+    let cipher = Aes256Gcm::new_from_slice(key).map_err(|_| CryptoError::InvalidParameters)?;
+    let payload = Payload {
+        msg: content,
+        aad: label,
+    };
+    cipher
+        .decrypt(Nonce::from_slice(nonce), payload)
+        .map_err(|_| CryptoError::AuthenticationFailed)
 }
 
 pub fn encrypt(password: &[u8], plaintext: &[u8]) -> Result<EncryptedPayload, CryptoError> {
@@ -150,6 +187,15 @@ mod tests {
             decrypt(b"master password", &payload),
             Err(CryptoError::AuthenticationFailed)
         );
+    }
+
+    #[test]
+    fn seals_files_and_refuses_another_name() {
+        let key = super::random_key().unwrap();
+        let sealed = super::seal(&key, b"a", b"contenu").unwrap();
+        assert_eq!(super::unseal(&key, b"a", &sealed).unwrap(), b"contenu");
+        assert!(super::unseal(&key, b"b", &sealed).is_err());
+        assert!(super::unseal(&key, b"a", b"court").is_err());
     }
 
     #[test]

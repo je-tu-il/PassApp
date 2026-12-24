@@ -6,6 +6,7 @@
  * - TXT / URIs : Listes d'URL otpauth:// (Google Authenticator)
  */
 
+import type { Attachment, Field } from './contracts'
 import { parseOtpAuthUri } from './totp'
 
 export type ImportedItem = {
@@ -17,6 +18,10 @@ export type ImportedItem = {
   totpSecret?: string
   category: 'Personnel' | 'Travail' | 'Finance'
   favorite: boolean
+  folder?: string
+  itemType?: string
+  attachments?: Attachment[]
+  fields?: Field[]
 }
 
 export type ParseImportResult = {
@@ -118,6 +123,10 @@ export function parseUniversalImport(rawContent: string, _fileName?: string): Pa
           totpSecret: e.totpSecret || e.totp_secret || undefined,
           category: (e.category as any) || 'Personnel',
           favorite: Boolean(e.favorite),
+          folder: e.folder || undefined,
+          itemType: e.itemType || e.item_type || undefined,
+          attachments: (e.attachments || []).filter((a: any) => a.data).map((a: any) => ({ id: '', name: String(a.name), size: Number(a.size) || 0, mime_type: String(a.mime_type || a.mimeType || ''), data: String(a.data), updated_at: 0 })),
+          fields: (e.fields || []).map((f: any) => ({ id: String(f.id || ''), label: String(f.label), value: String(f.value), kind: f.kind || 'secret' })),
         }))
         return { formatDetected: 'Sauvegarde PassApp (JSON)', items, warnings: [] }
       }

@@ -1,3 +1,17 @@
+# État au 24/12/2026 (application de bureau 0.2.0)
+
+Vérifié sur Windows 11, avec un coffre d'essai : création, ajout d'une fiche, code à usage unique, liaison d'un navigateur, remplissage dans Edge, proposition d'enregistrer un compte, refus d'un autre site et d'une clé inconnue.
+
+À vérifier à la main :
+
+- [ ] Windows Hello.
+- [ ] La frappe dans un autre logiciel avec le raccourci.
+- [ ] Brave, Chrome et Firefox (même extension, essayée seulement dans Edge).
+- [ ] La synchronisation entre deux ordinateurs par Syncthing.
+- [ ] macOS et Linux.
+
+La liste ci-dessous date de la version précédente.
+
 # Tests a faire - PassApp
 
 Checklist de validation du projet. Cocher les tests au fur et a mesure et noter la date, l'environnement et le resultat dans `docs/AVANCEMENT.md`.

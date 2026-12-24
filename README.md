@@ -22,16 +22,22 @@ Rendez-vous sur la page des [**Dernières Versions (Releases)**](https://github.
 
 ---
 
-## ✨ Fonctionnalités Clés
+## ✨ Ce que fait l'application de bureau
 
-- 🛡️ **Sécurité Militaire** : Chiffrement authentifié **AES-256-GCM** avec tag MAC 128 bits. Dérivation de clé maîtresse via **Argon2id** (protection matérielle contre les attaques par force brute GPU/ASIC).
-- 🎲 **Générateur Haute Entropie** : Créez des mots de passe incassables sur-mesure (longueur 8 à 48 caractères, majuscules, minuscules, chiffres, symboles, exclusion des caractères visuellement ambigus).
-- 📊 **Analyseur en Temps Réel** : Évaluation instantanée de la robustesse (entropie en bits) et détection des doublons ou mots de passe faibles.
-- ⏱️ **Générateur 2FA / TOTP intégré** : Génération directe de vos codes d'authentification à deux facteurs temporisés sans nécessiter d'autre application.
-- 📋 **Presse-Papier Sécurisé** : Nettoyage automatique de la mémoire du presse-papier après 30 secondes pour empêcher toute interception par d'autres applications.
-- 🔒 **Verrouillage Automatique** : Verrouillage paramétrable en cas d'inactivité ou à la fermeture de l'écran.
-- 💾 **Sauvegarde & Restauration** : Export et import de sauvegardes JSON chiffrées pour sauvegarder ou synchroniser manuellement vos appareils en toute souveraineté.
-- 🌐 **Extension Navigateur & iOS Credential Provider** : Remplissage rapide dans vos navigateurs et applications favorites.
+- **Remplit les sites** dans Brave, Chrome, Edge et Firefox : le compte est proposé sous le champ, avec le code à usage unique. Les nouveaux comptes sont proposés à l'enregistrement. L'extension ne garde aucun mot de passe, elle les demande à l'application.
+- **Remplit les autres logiciels** : `Ctrl Alt P` ouvre une petite fenêtre, `Entrée` tape l'identifiant et le mot de passe. Si ce raccourci est déjà pris, PassApp en choisit un autre et l'affiche dans ses réglages.
+- **Windows Hello** : ouvrir avec le visage, le doigt ou le code du PC.
+- **Fiches** : comptes, notes, fichiers, cartes, Wi-Fi, identités, serveurs. Recherche, dossiers, favoris, et une liste des mots de passe faibles ou répétés.
+- **Import** depuis Chrome, Brave, Edge, Firefox, Bitwarden, KeePass, 1Password. **Export** lisible par PassApp sur iPhone.
+- **Synchronisation** par un dossier partagé (Syncthing, OneDrive, iCloud). Le fichier y reste chiffré.
+- **Chiffrement** : AES-256-GCM, clé tirée du mot de passe maître par Argon2id (64 Mo, 3 passes). Copies effacées du presse-papiers après 30 secondes.
+
+### Relier le navigateur
+
+1. Dans PassApp : **Réglages**, puis **Navigateurs**. Les étapes y sont écrites, avec un bouton qui ouvre le dossier de l'extension.
+2. Dans le navigateur, clique sur l'icône PassApp, puis **Relier**, et accepte dans PassApp.
+
+Un mot de passe n'est donné qu'au site pour lequel il est enregistré, et jamais à une page `http` s'il vient d'un site `https`.
 
 ---
 
@@ -70,6 +76,9 @@ npm install
 
 # Lancement en mode développement (Tauri + Vite)
 npm run tauri dev
+
+# Avec un coffre d'essai, sans toucher au vrai (PowerShell)
+$env:PASSAPP_DIR = "$env:TEMP\\passapp-essai"; npm run tauri dev
 ```
 
 ### Tests des modules Rust

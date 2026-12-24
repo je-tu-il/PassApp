@@ -1,39 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "PassApp - Remplissage Automatique & 2FA",
-  "version": "0.1.0",
-  "description": "Gestionnaire de mots de passe souverain et générateur 2FA TOTP avec remplissage automatique discret et instantané (Ctrl+Shift+L).",
-  "permissions": [
-    "activeTab",
-    "storage",
-    "scripting",
-    "tabs"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
-  "action": {
-    "default_popup": "popup.html",
-    "default_title": "PassApp - Coffre-fort & 2FA"
-  },
-  "background": {
-    "service_worker": "background.js"
-  },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "css": ["content.css"],
-      "run_at": "document_idle"
-    }
-  ],
+  "name": "PassApp",
+  "version": "0.2.0",
+  "description": "Remplit tes mots de passe et tes codes depuis PassApp, l'application installée sur ton ordinateur.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkeUw6Upe1qiSGYqyBPl80oc0FYT5CmW1eMnOqE7ZbZQm750iKOJdvU/Sydwhzq/P6j/DJUhZ6xVzqMN42XOsWlpfeV2FlLsvmtA+3S7mZSk7QC0Pa841mzcGwGgpWlJYU8C2ASRxBwaUZjf8vFq6sngFoaNCALkBKqm32TBK1n0vAXN5Vln51UZLa4gKiHBHcetARcQBZxtMOh4XIgW7HRP1thNy9OPbvZM028z4Jvaev6eVaN7y9xCR2J5ffD62TDMa/SdvTYt2C7ZdQ4fODYC1Y0eS+agqrMXXG2lEn2Zj7LIYsM+L1YXLg/5bkYiGTd2n/fgBZuHLee6mav8T4QIDAQAB",
+  "browser_specific_settings": { "gecko": { "id": "passapp@je-tu-il.github.io", "strict_min_version": "121.0" } },
+  "permissions": ["activeTab", "nativeMessaging", "storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "PassApp", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": true }],
   "commands": {
-    "autofill": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+L",
-        "mac": "Command+Shift+L"
-      },
-      "description": "Remplir automatiquement les identifiants PassApp"
-    }
+    "autofill": { "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" }, "description": "Remplir avec PassApp" }
   }
 }

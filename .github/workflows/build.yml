@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-windows
-          find target apps/desktop/src-tauri/target -type f \( -name "*.msi" -o -name "*setup*.exe" -o -name "PassApp.exe" \) ! -name "*build*.exe" ! -name "app.exe" -exec cp {} dist-windows/ \; || true
+          find target apps/desktop/src-tauri/target -type f \( -name "*.msi" -o -name "*setup*.exe" \) -exec cp {} dist-windows/ \; || true
           ls -la dist-windows/
 
       - name: Archivage des livrables Windows
@@ -332,26 +332,22 @@ jobs:
       - name: Publication de la Release GitHub
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
-          name: "PassApp v0.1.0 - Multiplatform Release"
+          tag_name: v0.2.0
+          name: "PassApp v0.2.0"
           body: |
-            ## Livrables officiels PassApp v0.1.0 🔐
-            
-            Les applications compilées pour l'ensemble des plateformes sont disponibles en téléchargement direct ci-dessous :
-            
-            - 🪟 **Windows (x64)** : `.exe` (installateur NSIS) ou `.msi`
-            - 🍏 **macOS (Universal / Apple Silicon & Intel)** : `.dmg` (image disque installable)
-            - 🐧 **Linux (x64)** : `.AppImage` (exécutable direct sans installation) ou `.deb` (Ubuntu / Debian)
-            - 📱 **iOS (iPhone & iPad)** : `PassApp-AltStore.ipa` (binaire natif compilé ARM64 prêt pour installation via AltStore, SideStore, Sideloadly ou TrollStore)
-            
-            ### Fonctionnalités intégrées :
-            - 🔒 **Chiffrement symétrique de niveau militaire** : AES-256-GCM avec tag MAC 128 bits et dérivation de clé Argon2id (19 Mo, 2 itérations).
-            - ⚡ **Analyseur de robustesse & entropie en direct** : calcul de la complexité (bits) et détection des faiblesses.
-            - 🎲 **Générateur de mots de passe hautement paramétrable** : longueur (8 à 48 car.), minuscules, majuscules, chiffres, symboles et exclusion des caractères ambigus.
-            - 🛡️ **Presse-papier auto-nettoyant** : compte à rebours de 30 secondes avec vidage automatique en mémoire pour prévenir toute fuite.
-            - ⏱️ **Verrouillage automatique par inactivité** : protège vos secrets dès que vous quittez votre poste.
-            - 💾 **Sauvegarde & Migration faciles** : export et import de sauvegardes sécurisées JSON.
-            - 🔄 **Architecture Local-First** : vos données restent chez vous, sans cloud imposé ni abonnement.
+            Nouvelle application de bureau, avec remplissage automatique.
+
+            - **Windows** : `PassApp_*_x64-setup.exe`. L'installateur n'est pas signé : Windows peut demander « Informations complémentaires », puis « Exécuter quand même ».
+            - **macOS** : `.dmg`. **Linux** : `.AppImage` ou `.deb`. **iPhone** : `PassApp-AltStore.ipa`.
+
+            ### Nouveau
+            - Dans Chrome, Brave, Edge et Firefox : l'extension propose le bon compte sous le champ, remplit les codes à usage unique et garde les nouveaux comptes. Elle ne stocke plus aucun mot de passe.
+            - Dans les autres logiciels : un raccourci ouvre une petite fenêtre qui tape l'identifiant et le mot de passe.
+            - Ouverture avec Windows Hello, fichiers chiffrés, synchronisation par un dossier partagé.
+
+            ### Corrigé
+            - Le changement de mot de passe maître bloquait l'application.
+            - Une fiche supprimée revenait après une synchronisation.
           files: release-files/*
           draft: false
           prerelease: false
