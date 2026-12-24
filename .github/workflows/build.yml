@@ -114,7 +114,8 @@ jobs:
         working-directory: apps/desktop
 
       - name: Build Tauri Desktop (Windows)
-        run: npx @tauri-apps/cli build
+        run: rm -rf ../../target/release/bundle && npx @tauri-apps/cli build
+        shell: bash
         working-directory: apps/desktop
 
       - name: Rassemblement des livrables Windows
@@ -171,7 +172,8 @@ jobs:
         working-directory: apps/desktop
 
       - name: Build Tauri Desktop (macOS)
-        run: npx @tauri-apps/cli build
+        run: rm -rf ../../target/release/bundle && npx @tauri-apps/cli build
+        shell: bash
         working-directory: apps/desktop
 
       - name: Rassemblement des livrables macOS
@@ -244,13 +246,14 @@ jobs:
         working-directory: apps/desktop
 
       - name: Build Tauri Desktop (Linux)
-        run: npx @tauri-apps/cli build
+        run: rm -rf ../../target/release/bundle && npx @tauri-apps/cli build
+        shell: bash
         working-directory: apps/desktop
 
       - name: Rassemblement des livrables Linux
         run: |
           mkdir -p dist-linux
-          find target apps/desktop/src-tauri/target -type f \( -name "*.AppImage" -o -name "*.deb" \) -exec cp {} dist-linux/ \; || true
+          find target apps/desktop/src-tauri/target -type f -name "PassApp*" \( -name "*.AppImage" -o -name "*.deb" \) -exec cp {} dist-linux/ \; || true
           ls -la dist-linux/
 
       - name: Archivage des livrables Linux
