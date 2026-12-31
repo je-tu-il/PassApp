@@ -71,6 +71,7 @@ final class VaultModel: ObservableObject {
         copied = nil
         editing = false
         FileStore.eraseTemporaryCopies()
+        LocalVault.eraseTemporaryBackups()
     }
 
     func phaseChanged(_ phase: ScenePhase) {

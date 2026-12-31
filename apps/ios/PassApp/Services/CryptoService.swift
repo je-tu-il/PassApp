@@ -32,6 +32,12 @@ enum LocalVault {
 
     private static let keychainQuery: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: "com.jetuil.passapp.local-vault",
+        kSecAttrAccount as String: "vault-key-v1"
+    ]
+
+    private static let legacyKeychainQuery: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "com.passapp.ios.local-vault",
         kSecAttrAccount as String: "vault-key-v1"
     ]
@@ -95,21 +101,58 @@ enum LocalVault {
 
     static func removeBiometrics() {
         SecItemDelete(keychainQuery as CFDictionary)
+        SecItemDelete(legacyKeychainQuery as CFDictionary)
     }
 
     static func unlockUsingBiometrics() throws -> (Session, [VaultEntry]) {
         let envelope = try readEnvelope()
-        var query = keychainQuery
+        let bytes: Data?
+        if let primary = try copyBiometricKey(using: keychainQuery) {
+            bytes = primary
+        } else {
+            bytes = try copyBiometricKey(using: legacyKeychainQuery)
+        }
+        guard let bytes, bytes.count == 32 else { throw VaultError.keychain }
+        let session = Session(key: SymmetricKey(data: bytes), salt: envelope.salt)
+        return (session, try decrypt(envelope, using: session))
+    }
+
+    private static func copyBiometricKey(using baseQuery: [String: Any]) throws -> Data? {
+        var query = baseQuery
         let context = LAContext()
         context.localizedReason = "Déverrouiller votre coffre PassApp"
         query[kSecUseAuthenticationContext as String] = context
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let bytes = item as? Data, bytes.count == 32 else { throw VaultError.keychain }
-        let session = Session(key: SymmetricKey(data: bytes), salt: envelope.salt)
-        return (session, try decrypt(envelope, using: session))
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = item as? Data else { throw VaultError.keychain }
+        return data
+    }
+
+    /// Creates a shareable copy of the already-encrypted vault file (never plaintext).
+    static func createEncryptedBackupCopy() throws -> URL {
+        let source = try vaultURL()
+        let encryptedData = try Data(contentsOf: source)
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd-HHmmss"
+        let stamp = formatter.string(from: Date())
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vault-backup", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let destination = folder.appendingPathComponent("PassApp-Vault-\(stamp).passapp", isDirectory: false)
+        #if os(iOS)
+        try encryptedData.write(to: destination, options: [.atomic, .completeFileProtection])
+        #else
+        try encryptedData.write(to: destination, options: .atomic)
+        #endif
+        return destination
+    }
+
+    static func eraseTemporaryBackups() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vault-backup", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
     }
 
     private static func readEnvelope() throws -> Envelope {

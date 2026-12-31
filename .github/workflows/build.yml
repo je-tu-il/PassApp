@@ -335,22 +335,19 @@ jobs:
       - name: Publication de la Release GitHub
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: "PassApp v0.2.0"
+          tag_name: v1.0.0
+          name: "PassApp v1.0.0"
           body: |
-            Nouvelle application de bureau, avec remplissage automatique.
+            PassApp v1.0.0 — gestionnaire de mots de passe local et chiffré (Desktop + iOS App Store Ready).
 
             - **Windows** : `PassApp_*_x64-setup.exe`. L'installateur n'est pas signé : Windows peut demander « Informations complémentaires », puis « Exécuter quand même ».
             - **macOS** : `.dmg`. **Linux** : `.AppImage` ou `.deb`. **iPhone** : `PassApp-AltStore.ipa`.
 
-            ### Nouveau
+            ### Nouveau (v1.0.0)
+            - **iOS App Store Ready** : bundle ID `com.jetuil.passapp`, manifeste de confidentialité complet (`PrivacyInfo.xcprivacy`), export chiffré du coffre, PassApp Pro (StoreKit 2), politique de confidentialité et interface FR/EN.
             - Dans Chrome, Brave, Edge et Firefox : l'extension propose le bon compte sous le champ, remplit les codes à usage unique et garde les nouveaux comptes. Elle ne stocke plus aucun mot de passe.
             - Dans les autres logiciels : un raccourci ouvre une petite fenêtre qui tape l'identifiant et le mot de passe.
-            - Ouverture avec Windows Hello, fichiers chiffrés, synchronisation par un dossier partagé.
-
-            ### Corrigé
-            - Le changement de mot de passe maître bloquait l'application.
-            - Une fiche supprimée revenait après une synchronisation.
+            - Ouverture avec Windows Hello / Face ID, fichiers chiffrés AES-256-GCM, synchronisation par dossier partagé.
           files: release-files/*
           draft: false
           prerelease: false
